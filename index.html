@@ -1,21 +1,22 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>صيدلية شعوب | Shoob Pharmacy - المنصة الرسمية</title>
-  
+  <meta name="description" content="صيدلية شعوب - صنعاء، شعوب، الصياح. توفير كافة الأدوية والوصفات العلاجية تحت إشراف دكتورة متخصصة ودكتور متخصص مع خدمة توصيل العلاج حتى باب منزلك.">
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
+
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
+
   <!-- Google Fonts: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  
+
   <!-- QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
@@ -26,17 +27,21 @@
           colors: {
             brand: {
               green: '#00843D',
-              greenDark: '#005a28',
-              greenLight: '#E8F6EE',
-              greenSoft: '#F2FAF5',
+              greenDark: '#005A28',
+              greenLight: '#E7F6ED',
+              greenSoft: '#F3FAF6',
               red: '#D92525',
-              redDark: '#B31B1B',
+              redDark: '#B01818',
               redLight: '#FDECEC',
+              redSoft: '#FFF6F6',
               slate: '#0F172A',
             }
           },
           fontFamily: {
             cairo: ['Cairo', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 10px 30px -12px rgba(0, 90, 40, 0.12)',
           }
         }
       }
@@ -46,336 +51,530 @@
   <style>
     body {
       font-family: 'Cairo', sans-serif;
-      background: radial-gradient(circle at 50% 0%, #E8F6EE 0%, #F8FAFC 50%, #FFFFFF 100%);
+      background-color: #F7FBF9;
+      background-image:
+        radial-gradient(circle at 88% 10%, rgba(0, 132, 61, 0.06) 0%, transparent 35%),
+        radial-gradient(circle at 12% 24%, rgba(217, 37, 37, 0.05) 0%, transparent 30%),
+        radial-gradient(circle at 80% 78%, rgba(0, 132, 61, 0.05) 0%, transparent 35%);
+      position: relative;
     }
+
+    /* علامة مائية خفيفة من الشعار */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url('logo.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: min(65vw, 480px);
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* إطار الحلقة المزدوجة المستوحى من شعار صيدلية شعوب (أخضر خارجي + أحمر داخلي) */
+    .logo-double-ring {
+      background: linear-gradient(135deg, #00843D 0%, #005A28 100%);
+      padding: 4px;
+      border-radius: 9999px;
+      box-shadow: 0 18px 40px -12px rgba(0, 90, 40, 0.28);
+    }
+    .logo-double-ring-inner {
+      background: #D92525;
+      padding: 3px;
+      border-radius: 9999px;
+    }
+
+    /* شريط الكبسولة ثنائي اللون المستوحى من أعلى الشعار */
+    .capsule-bar {
+      background: linear-gradient(90deg, #00843D 0%, #00843D 49.5%, #D92525 50.5%, #D92525 100%);
+    }
+
     .badge-pulse {
-      box-shadow: 0 0 0 0 rgba(0, 132, 61, 0.6);
-      animation: pulse-ring 2s infinite cubic-bezier(0.66, 0, 0, 1);
+      box-shadow: 0 0 0 0 rgba(0, 132, 61, 0.55);
+      animation: pulse-ring 2.2s infinite cubic-bezier(0.66, 0, 0, 1);
     }
     @keyframes pulse-ring {
-      0% { box-shadow: 0 0 0 0 rgba(0, 132, 61, 0.6); }
+      0% { box-shadow: 0 0 0 0 rgba(0, 132, 61, 0.55); }
       70% { box-shadow: 0 0 0 10px rgba(0, 132, 61, 0); }
       100% { box-shadow: 0 0 0 0 rgba(0, 132, 61, 0); }
+    }
+
+    /* أنماط السلايدر التلقائي المتوسط لمعرض الصور */
+    .gallery-viewport {
+      --per-view: 1;
+      position: relative;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .gallery-viewport { --per-view: 2; }
+    }
+
+    @media (min-width: 1024px) {
+      .gallery-viewport { --per-view: 3; }
+    }
+
+    .gallery-track {
+      display: flex;
+      will-change: transform;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gallery-track.is-resetting {
+      transition: none !important;
+    }
+
+    .gallery-item {
+      flex: 0 0 calc(100% / var(--per-view));
+      padding-inline: 0.45rem;
+      box-sizing: border-box;
+    }
+
+    .gallery-card {
+      position: relative;
+      height: 225px;
+      border-radius: 1.1rem;
+      overflow: hidden;
+      background: #0d1d15;
+      border: 1px solid rgba(0, 132, 61, 0.16);
+      box-shadow: 0 10px 24px -14px rgba(0, 90, 40, 0.35);
+      cursor: zoom-in;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    @media (min-width: 640px) {
+      .gallery-card { height: 235px; }
+    }
+
+    @media (min-width: 1024px) {
+      .gallery-card { height: 245px; }
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 132, 61, 0.48);
+      box-shadow: 0 16px 30px -14px rgba(0, 90, 40, 0.45);
+    }
+
+    .gallery-card-backdrop {
+      position: absolute;
+      inset: -14%;
+      width: 128%;
+      height: 128%;
+      object-fit: cover;
+      filter: blur(20px) saturate(1.15) brightness(0.46);
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .gallery-card-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gallery-card:hover .gallery-card-img {
+      transform: scale(1.04);
+    }
+
+    .gallery-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    }
+
+    .gallery-dot:hover {
+      background: #94a3b8;
+    }
+
+    .gallery-dot.is-active {
+      width: 24px;
+      background: linear-gradient(90deg, #00843D 0%, #16a34a 100%);
+    }
+
+    .lightbox-img-animate {
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gallery-track,
+      .gallery-card,
+      .gallery-card-img,
+      .gallery-dot,
+      .lightbox-img-animate {
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body class="min-h-screen text-slate-800 antialiased flex flex-col justify-between selection:bg-brand-greenLight selection:text-brand-greenDark">
 
-  <!-- شريط الملاحة العلوي المتناسق مع الموقع -->
-  <nav class="w-full bg-white/95 backdrop-blur sticky top-0 z-50 border-b border-slate-200 shadow-xs px-4 sm:px-8 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-full p-0.5 border-2 border-brand-green bg-white shadow-sm overflow-hidden flex items-center justify-center">
-          <img src="logo.png" alt="شعار صيدلية شعوب" class="w-full h-full object-contain rounded-full">
+  <!-- 1. شريط الملاحة الرئيسي -->
+  <nav class="w-full bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-emerald-100 shadow-sm px-4 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 group shrink-0">
+        <div class="w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-brand-green via-brand-red to-brand-green shadow-sm overflow-hidden flex items-center justify-center shrink-0">
+          <div class="w-full h-full rounded-full bg-white overflow-hidden flex items-center justify-center">
+            <img src="logo.png" alt="شعار صيدلية شعوب" class="w-full h-full object-cover scale-105">
+          </div>
         </div>
         <div>
-          <span class="text-lg font-black text-slate-900 block leading-tight">صيدلية شعوب</span>
-          <span class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Shoob Pharmacy</span>
+          <span class="text-lg font-black text-slate-900 block leading-tight group-hover:text-brand-green transition">صيدلية شعوب</span>
+          <span class="text-[11px] text-brand-red font-extrabold uppercase tracking-wider">Shoob Pharmacy</span>
         </div>
+      </a>
+
+      <!-- روابط التنقل -->
+      <div class="hidden md:flex items-center gap-7 text-sm font-bold text-slate-600">
+        <a href="#top" class="hover:text-brand-green transition">الرئيسية</a>
+        <a href="#contact" class="hover:text-brand-green transition">التواصل والطلب</a>
+        <a href="#services" class="hover:text-brand-green transition">خدماتنا</a>
+        <a href="#gallery" class="hover:text-brand-green transition">معرض الصور</a>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-greenLight text-brand-greenDark text-xs font-bold border border-brand-green/20">
-          <span class="w-2 h-2 rounded-full bg-brand-green badge-pulse"></span>
-          <span>خدمة متواصلة 24 ساعة</span>
-        </div>
-        <a href="tel:782252521" class="px-3.5 py-1.5 rounded-xl bg-brand-green hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5">
-          <i class="fa-solid fa-phone text-[10px]"></i>
-          <span dir="ltr">782 252 521</span>
+      <!-- زر واتساب سريع + زر قائمة الجوال -->
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://wa.me/967782252521?text=السلام%20عليكم%20صيدلية%20شعوب،%20أود%20إرسال%20وصفة%20طبية%20أو%20الاستفسار%20عن%20علاج:" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-green hover:bg-brand-greenDark text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span class="hidden sm:inline">أرسل الروشتة</span>
+          <span class="sm:hidden">واتساب</span>
         </a>
+        <button id="mobile-menu-btn" type="button" aria-label="فتح القائمة" class="md:hidden w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 flex items-center justify-center hover:bg-brand-greenLight hover:text-brand-green transition">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- قائمة الجوال -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto pt-3 pb-1 border-t border-slate-100 mt-3">
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700">
+        <a href="#top" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-brand-greenLight hover:text-brand-greenDark text-center">الرئيسية</a>
+        <a href="#contact" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-brand-greenLight hover:text-brand-greenDark text-center">التواصل والطلب</a>
+        <a href="#services" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-brand-greenLight hover:text-brand-greenDark text-center">خدماتنا</a>
+        <a href="#gallery" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-brand-greenLight hover:text-brand-greenDark text-center">معرض الصور</a>
       </div>
     </div>
   </nav>
 
-  <!-- قمة الصفحة: الشعار أول شيء في الصدارة يليه الترحيب وهدف الصيدلية -->
-  <header class="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-4">
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-10 text-center relative overflow-hidden">
-      
-      <!-- إطار علوي بألوان الهوية المعتمدة -->
-      <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-brand-green via-brand-red to-brand-green"></div>
+  <!-- 2. قمة الصفحة: الواجهة المستوحاة من الشعار -->
+  <header id="top" class="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-2 relative z-10">
+    <div class="bg-white/95 backdrop-blur-sm rounded-[2rem] border border-emerald-100 shadow-card overflow-hidden relative">
+      <div class="h-2 w-full capsule-bar"></div>
 
-      <!-- 1. الشعار أول شيء يظهر في قمة الصفحة -->
-      <div class="flex justify-center mb-4 mt-2">
-        <div class="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white p-2 shadow-2xl border-4 border-brand-green flex items-center justify-center transform hover:scale-105 transition duration-300">
-          <img src="logo.png" alt="شعار صيدلية شعوب" class="w-full h-full object-contain rounded-full">
-        </div>
-      </div>
+      <div class="p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
-      <div class="max-w-3xl mx-auto space-y-3">
-        <!-- 2. عبارة الترحيب الواضحة -->
-        <div>
-          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-redLight text-brand-red text-xs sm:text-sm font-black border border-brand-red/20 shadow-xs">
-            <i class="fa-solid fa-heart text-[10px]"></i>
-            أهلاً وسهلاً بكم في صيدلية شعوب
-          </span>
-        </div>
-
-        <!-- اسم الصيدلية -->
-        <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
-          صيدلية شعوب
-        </h1>
-        <p class="text-xs sm:text-sm text-slate-400 font-bold uppercase tracking-widest -mt-1">
-          Shoob Pharmacy • نبض صحتك ورعايتك
-        </p>
-
-        <!-- شارة الإشراف الطبي المعتمد -->
-        <div class="pt-1">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brand-greenLight text-brand-greenDark text-xs font-bold border border-brand-green/20">
-            <i class="fa-solid fa-user-doctor text-brand-green"></i>
-            تحت إشراف دكتورة متخصصة ودكتور متخصص
-          </span>
-        </div>
-
-        <!-- 3. هدف الصيدلية الأساسي -->
-        <div class="bg-brand-greenSoft p-4 sm:p-5 rounded-2xl border border-brand-green/20 mt-3 text-right sm:text-center">
-          <div class="text-xs font-black text-brand-red mb-1 flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-bullseye"></i>
-            <span>هدفنا ورسالتنا لكم:</span>
+        <!-- العمود الأيمن: الترحيب، الاسم، الإشراف، الهدف، والموقع -->
+        <div class="lg:col-span-8 flex flex-col gap-5 text-center lg:text-right order-2 lg:order-1">
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-redLight text-brand-red text-xs sm:text-sm font-black border border-brand-red/20">
+              <i class="fa-solid fa-heart-pulse text-xs"></i>
+              أهلاً وسهلاً بكم في صيدلية شعوب
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-greenLight text-brand-greenDark text-xs font-extrabold border border-brand-green/20">
+              <span class="w-2 h-2 rounded-full bg-brand-green badge-pulse"></span>
+              خدمة يومية متواصلة
+            </span>
           </div>
-          <p class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed max-w-2xl mx-auto">
-            هدفنا توفير أي وصفة أو علاج للمرضى في أقل وقت وبأقل تكلفة، مع التواصل المباشر مع صاحب العلاج وتوفير خدمة توصيل العلاج حتى باب منزلك بكل أمانة واهتمام.
-          </p>
+
+          <div class="space-y-1">
+            <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+              صيدلية <span class="text-brand-red">شعوب</span>
+            </h1>
+            <p class="text-sm sm:text-base font-extrabold text-brand-green tracking-wide">
+              Shoob Pharmacy • نبض صحتك ورعايتك
+            </p>
+          </div>
+
+          <div class="flex justify-center lg:justify-start">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-brand-greenSoft text-brand-greenDark text-xs sm:text-sm font-bold border border-brand-green/25 shadow-xs">
+              <i class="fa-solid fa-user-doctor text-brand-green text-base"></i>
+              <span>تحت إشراف دكتورة متخصصة ودكتور متخصص</span>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-l from-brand-greenSoft via-white to-brand-redSoft p-5 rounded-2xl border border-emerald-100 text-right shadow-xs">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-brand-red mb-2">
+              <span class="w-6 h-6 rounded-lg bg-brand-red text-white flex items-center justify-center text-[11px] shrink-0">
+                <i class="fa-solid fa-bullseye"></i>
+              </span>
+              <span>هدفنا لكم:</span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
+              هدفنا توفير كل ما يحتاجه المريض من أدوية وصفات علاجية، وإجابة لكل سؤال
+              يستفسر عليه المريض في أقل وقت، وبأقل تكلفة، وبالشكل المطلوب الذي يتمناه المريض وبأتم ثقة..
+              مع التواصل المباشر مع صاحب العلاج وتوفير خدمة توصيل العلاج حتى باب منزلك بكل أمانة واهتمام.
+            </p>
+          </div>
+
+          <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-bold">
+              <i class="fa-solid fa-location-dot text-brand-red"></i>
+              <span>صنعاء: شعوب - الصياح</span>
+            </div>
+
+            <a href="https://maps.app.goo.gl/HpMgMndepqftQPuV8?g_st=aw" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-brand-green hover:bg-brand-greenDark text-white text-xs sm:text-sm font-black shadow-sm transition">
+              <span>فتح الموقع بالخريطة</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+            </a>
+          </div>
         </div>
 
-        <!-- العنوان وفتح الخريطة -->
-        <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm">
-          <div class="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-700">
-            <i class="fa-solid fa-location-dot text-brand-red"></i>
-            <span>صنعاء: شعوب - الصياح</span>
+        <!-- العمود الأيسر: الشعار بحلقتيه المزدوجتين -->
+        <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
+          <div class="relative">
+            <div class="absolute -inset-4 rounded-full bg-gradient-to-tr from-brand-green/20 via-transparent to-brand-red/20 blur-xl"></div>
+            <div class="relative logo-double-ring transform hover:scale-[1.03] transition duration-300">
+              <div class="logo-double-ring-inner">
+                <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white overflow-hidden flex items-center justify-center">
+                  <img src="logo.png" alt="شعار صيدلية شعوب" class="w-full h-full object-cover scale-105">
+                </div>
+              </div>
+            </div>
           </div>
-          <a href="https://maps.google.com/?q=صنعاء+شعوب+الصياح" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-green hover:bg-emerald-700 text-white font-bold transition shadow-xs">
-            <span>فتح الموقع بالخريطة</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-          </a>
         </div>
 
       </div>
-
     </div>
   </header>
 
-  <!-- محتوى الصفحة التفاعلي: شبكة متناسقة تمتد ملء الشاشة -->
-  <main class="w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 space-y-8 flex-grow">
+  <!-- 3. المحتوى الرئيسي -->
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 flex-grow relative z-10">
 
-    <!-- قنوات الاتصال والخدمات والباركود في 3 أعمدة متناسقة -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- قسم الاتصال والخدمات والباركود -->
+    <div id="contact" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-      <!-- العمود 1: قنوات التواصل والطلب السريع (4 أعمدة) -->
-      <section class="lg:col-span-4 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-base font-black text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
-          <i class="fa-solid fa-headset text-brand-green"></i>
-          الاتصال المباشر وطلب العلاج
-        </h2>
+      <!-- العمود 1: قنوات التواصل والطلب السريع -->
+      <section class="lg:col-span-4 bg-white/95 backdrop-blur-sm rounded-3xl p-6 border border-emerald-100 shadow-card flex flex-col gap-4 h-full">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h2 class="text-base font-black text-slate-900 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-brand-greenLight text-brand-green flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-headset"></i>
+            </span>
+            الاتصال المباشر وطلب العلاج
+          </h2>
+        </div>
 
-        <!-- يمن موبايل مع نسخ واتصال -->
-        <div class="p-4 rounded-2xl bg-brand-greenSoft border border-brand-green/20 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center text-sm">
-                <i class="fa-solid fa-mobile-screen"></i>
+        <div class="flex flex-col gap-3 flex-1 justify-between">
+          <!-- يمن موبايل -->
+          <div class="p-4 rounded-2xl bg-brand-greenSoft border border-brand-green/20 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-green text-white flex items-center justify-center text-sm shadow-xs shrink-0">
+                  <i class="fa-solid fa-mobile-screen"></i>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-brand-greenDark block">يمن موبايل</span>
+                  <span class="text-base font-black text-slate-900 tracking-wide" dir="ltr">782 252 521</span>
+                </div>
+              </div>
+              <button onclick="copyNumber('782252521')" type="button" class="text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl transition shadow-2xs shrink-0" title="نسخ الرقم">
+                <i class="fa-regular fa-copy ml-1"></i>نسخ
+              </button>
+            </div>
+            <a href="tel:782252521" class="w-full py-2.5 rounded-xl bg-brand-green hover:bg-brand-greenDark text-white text-xs font-black flex items-center justify-center gap-2 shadow-xs transition">
+              <i class="fa-solid fa-phone"></i>
+              <span>اتصال مباشر الآن</span>
+            </a>
+          </div>
+
+          <!-- واتساب إرسال الروشتة -->
+          <a href="https://wa.me/967782252521?text=السلام%20عليكم%20صيدلية%20شعوب،%20أود%20إرسال%20وصفة%20طبية%20أو%20الاستفسار%20عن%20علاج:" target="_blank" class="p-4 rounded-2xl bg-emerald-50/90 hover:bg-emerald-100/80 border border-emerald-200 flex items-center justify-between gap-2 transition group">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                <i class="fa-brands fa-whatsapp"></i>
               </div>
               <div>
-                <span class="text-xs font-bold text-brand-greenDark block">يمن موبايل</span>
-                <span class="text-base font-black text-slate-900" dir="ltr">782 252 521</span>
+                <span class="text-xs font-black text-slate-900 block">واتساب الصيدلية المباشر</span>
+                <span class="text-[11px] text-slate-500">إرسال صورة الروشتة أو طلب دواء</span>
               </div>
             </div>
-            <button onclick="copyNumber('782252521')" class="text-xs font-bold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg transition" title="نسخ الرقم">
-              <i class="fa-regular fa-copy"></i> نسخ
-            </button>
-          </div>
-          <a href="tel:782252521" class="w-full py-2.5 rounded-xl bg-brand-green hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-xs transition">
-            <i class="fa-solid fa-phone"></i>
-            <span>اتصال مباشر الآن</span>
-          
+            <i class="fa-solid fa-angle-left text-slate-400 group-hover:text-emerald-700 group-hover:-translate-x-0.5 transition shrink-0"></i>
+          </a>
+
+          <!-- الهاتف الثابت -->
+          <a href="tel:01252521" class="p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between gap-2 transition group">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center text-base shadow-xs shrink-0">
+                <i class="fa-solid fa-phone-volume"></i>
+              </div>
+              <div>
+                <span class="text-xs font-black text-slate-900 block">الهاتف الثابت</span>
+                <span class="text-sm font-black text-slate-700" dir="ltr">01 252 521</span>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200 group-hover:border-slate-300 shrink-0">اتصال أرضي</span>
+          </a>
         </div>
-
-        <!-- واتساب إرسال الروشتة -->
-        <a href="https://wa.me/967782252521?text=السلام%20عليكم%20صيدلية%20شعوب،%20أود%20إرسال%20وصفة%20طبية%20أو%20الاستفسار%20عن%20علاج:" target="_blank" class="p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100/70 border border-emerald-200 flex items-center justify-between transition group">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-xs">
-              <i class="fa-brands fa-whatsapp"></i>
-            </div>
-            <div>
-              <span class="text-xs font-black text-slate-900 block">واتساب الصيدلية المباشر</span>
-              <span class="text-[11px] text-slate-500">إرسال صورة الروشتة أو طلب دواء</span>
-            </div>
-          </div>
-          <i class="fa-solid fa-angle-left text-slate-400 group-hover:text-emerald-700 transition"></i>
-        </a>
-
-        <!-- الهاتف الثابت -->
-        <a href="tel:001252521" class="p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between transition">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-slate-700 text-white flex items-center justify-center text-lg shadow-xs">
-              <i class="fa-solid fa-phone-volume"></i>
-            </div>
-            <div>
-              <span class="text-xs font-black text-slate-900 block">الهاتف الثابت (الفرع)</span>
-              <span class="text-sm font-black text-slate-700" dir="ltr">01 252 521</span>
-            </div>
-          </div>
-          <span class="text-xs font-bold text-slate-500 bg-white px-3 py-1 rounded-lg border border-slate-200">اتصال أرضي</span>
-        </a>
-
       </section>
 
-      <!-- العمود 2: مميزات وخدمات الصيدلية (5 أعمدة) -->
-      <section class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-base font-black text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
-          <i class="fa-solid fa-truck-medical text-brand-red"></i>
-          خدماتنا لصحتكم وراحتكم
-        </h2>
+      <!-- العمود 2: مميزات وخدمات الصيدلية -->
+      <section id="services" class="lg:col-span-5 bg-white/95 backdrop-blur-sm rounded-3xl p-6 border border-emerald-100 shadow-card flex flex-col gap-4 h-full">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <h2 class="text-base font-black text-slate-900 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-brand-redLight text-brand-red flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-truck-medical"></i>
+            </span>
+            خدماتنا لصحتكم وراحتكم
+          </h2>
+          <span class="text-[11px] font-bold text-brand-green bg-brand-greenSoft px-2.5 py-1 rounded-full border border-brand-green/15 shrink-0">رعاية متكاملة</span>
+        </div>
 
-        <div class="grid grid-cols-2 gap-3 text-center">
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-brand-greenSoft transition">
-            <i class="fa-solid fa-motorcycle text-brand-green text-lg mb-1.5 block"></i>
-            <span class="text-xs font-bold text-slate-900 block">توصيل العلاج</span>
-            <span class="text-[10px] text-slate-400">توصيل سريع حتى منزلك</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
+          <div class="p-4 rounded-2xl bg-brand-greenSoft/70 border border-brand-green/15 hover:border-brand-green/40 hover:bg-brand-greenSoft transition flex flex-col">
+            <div class="w-10 h-10 rounded-xl bg-white text-brand-green border border-brand-green/20 flex items-center justify-center text-lg mb-2.5 shadow-2xs shrink-0">
+              <i class="fa-solid fa-motorcycle"></i>
+            </div>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900">توصيل العلاج</h3>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">توصيل سريع وآمن لعلاجك حتى باب منزلك</p>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-brand-redLight/40 transition">
-            <i class="fa-solid fa-tags text-brand-red text-lg mb-1.5 block"></i>
-            <span class="text-xs font-bold text-slate-900 block">أقل تكلفة ممكنة</span>
-            <span class="text-[10px] text-slate-400">أسعار مناسبة ومعتمدة</span>
+          <div class="p-4 rounded-2xl bg-brand-redSoft/70 border border-brand-red/15 hover:border-brand-red/40 hover:bg-brand-redSoft transition flex flex-col">
+            <div class="w-10 h-10 rounded-xl bg-white text-brand-red border border-brand-red/20 flex items-center justify-center text-lg mb-2.5 shadow-2xs shrink-0">
+              <i class="fa-solid fa-tags"></i>
+            </div>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900">أقل تكلفة ممكنة</h3>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">أسعار مناسبة ومعتمدة تناسب الجميع</p>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-emerald-50 transition">
-            <i class="fa-solid fa-pills text-emerald-600 text-lg mb-1.5 block"></i>
-            <span class="text-xs font-bold text-slate-900 block">توفير أصعب الوصفات</span>
-            <span class="text-[10px] text-slate-400">أدوية مزمنة ونادرة</span>
+          <div class="p-4 rounded-2xl bg-brand-greenSoft/70 border border-brand-green/15 hover:border-brand-green/40 hover:bg-brand-greenSoft transition flex flex-col">
+            <div class="w-10 h-10 rounded-xl bg-white text-brand-green flex items-center justify-center text-lg mb-2.5 border border-brand-green/20 shadow-2xs shrink-0">
+              <i class="fa-solid fa-pills"></i>
+            </div>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900">توفير أصعب الوصفات</h3>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">أدوية مزمنة ونادرة بمصادر موثوقة</p>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-amber-50 transition">
-            <i class="fa-solid fa-user-doctor text-amber-600 text-lg mb-1.5 block"></i>
-            <span class="text-xs font-bold text-slate-900 block">استشارة صيدلانية</span>
-            <span class="text-[10px] text-slate-400">متابعة المريض مباشرة</span>
+          <div class="p-4 rounded-2xl bg-brand-redSoft/70 border border-brand-red/15 hover:border-brand-red/40 hover:bg-brand-redSoft transition flex flex-col">
+            <div class="w-10 h-10 rounded-xl bg-white text-brand-red flex items-center justify-center text-lg mb-2.5 border border-brand-red/20 shadow-2xs shrink-0">
+              <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <h3 class="text-xs sm:text-sm font-black text-slate-900">استشارة صيدلانية</h3>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">متابعة المريض وشرح الجرعات بدقة</p>
           </div>
         </div>
 
-        <!-- المعاينة للكتالوج المستقبلي -->
-        <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-950 text-white shadow-md">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-400/30">المرحلة القادمة</span>
-            <span class="text-[10px] text-slate-400 font-mono">Smart Pharmacy</span>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3 text-xs text-slate-600 mt-auto">
+          <i class="fa-solid fa-shield-heart text-brand-green text-base shrink-0"></i>
+          <span class="font-semibold leading-relaxed">التواصل المباشر مع صيدلانية مختصة لضمان الصرف الصحيح وسلامة الاستخدام.</span>
+        </div>
+      </section>
+
+      <!-- العمود 3: باركود الاتصال وساعات الخدمة -->
+      <section class="lg:col-span-3 bg-white/95 backdrop-blur-sm rounded-3xl p-6 border border-emerald-100 shadow-card flex flex-col justify-between text-center gap-4 h-full">
+        <div class="flex flex-col items-center gap-4 flex-1 justify-center">
+          <h2 class="w-full text-base font-black text-slate-900 flex items-center justify-center gap-2 pb-3 border-b border-slate-100">
+            <span class="w-8 h-8 rounded-xl bg-brand-greenLight text-brand-green flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-qrcode"></i>
+            </span>
+            باركود الاتصال السريع
+          </h2>
+
+          <div class="relative inline-block p-3.5 bg-white border-2 border-brand-green/25 rounded-2xl shadow-xs">
+            <div class="absolute -top-1 -right-1 w-3.5 h-3.5 border-t-2 border-r-2 border-brand-red rounded-tr-md"></div>
+            <div class="absolute -bottom-1 -left-1 w-3.5 h-3.5 border-b-2 border-l-2 border-brand-green rounded-bl-md"></div>
+            <div id="qrcode-tel" class="flex justify-center"></div>
           </div>
-          <span class="text-xs font-bold block text-white">كتالوج الأدوية والطلب الإلكتروني</span>
-          <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
-            سيتم تفعيل خدمة البحث عن توفر الأدوية وحجزها أونلاين لتوفير الوقت والجهد على المرضى.
+
+          <p class="text-xs font-semibold text-slate-500 leading-relaxed max-w-[200px]">
+            امسح الرمز بكاميرا الجوال للاتصال المباشر بالصيدلية
           </p>
-        </div>
-      </section>
-
-      <!-- العمود 3: باركود الاتصال وساعات الخدمة (3 أعمدة) -->
-      <section class="lg:col-span-3 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4 text-center">
-        <h2 class="text-base font-black text-slate-900 flex items-center justify-center gap-2 pb-3 border-b border-slate-100">
-          <i class="fa-solid fa-qrcode text-brand-green"></i>
-          باركود الاتصال السريع
-        </h2>
-
-        <div class="p-3 bg-white border border-slate-200 rounded-2xl inline-block shadow-xs">
-          <div id="qrcode-tel" class="flex justify-center"></div>
-        </div>
-
-        <div>
-          
-          <p class="text-[11px] text-slate-500 mt-0.5">امسح بالكاميرا للاتصال برقم الصيدلية مباشرة</p>
         </div>
 
         <div class="text-xs text-slate-600 pt-3 border-t border-slate-100 space-y-2 text-right">
-          <div class="flex items-center gap-2 font-bold text-slate-800">
+          <div class="flex items-center justify-center lg:justify-start gap-2 font-bold text-slate-800">
             <i class="fa-regular fa-clock text-brand-green"></i>
-            <span>الخدمة: 24 ساعة يومياً طوال الأسبوع</span>
-          </div>
-          <div class="flex items-center gap-2 text-slate-500 text-[11px]">
-            <i class="fa-solid fa-location-dot text-brand-red"></i>
-            <span>صنعاء: شعوب - الصياح</span>
+            <span>الخدمة: يومياً طوال الأسبوع</span>
           </div>
         </div>
       </section>
 
     </div>
 
-    <!-- 5. قسم معرض صور الصيدلية (Gallery Section) -->
-    <section class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-brand-green text-white flex items-center justify-center text-sm">
+    <!-- 4. قسم معرض صور الصيدلية (سلايدر تلقائي متوسط الحجم) -->
+    <section id="gallery" class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 sm:p-7 border border-emerald-100 shadow-card space-y-5" aria-roledescription="carousel" aria-label="معرض صور صيدلية شعوب">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-brand-green text-white flex items-center justify-center text-base shadow-xs shrink-0">
             <i class="fa-solid fa-images"></i>
           </div>
-          <div>
-            <h2 class="text-base font-black text-slate-900">معرض صور الصيدلية</h2>
-            <span class="text-[11px] text-slate-400">إطلالة على مقر وفروع صيدلية شعوب</span>
-          </div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900">معرض صور صيدلية شعوب</h2>
         </div>
-        <span class="text-xs font-bold text-brand-greenDark bg-brand-greenLight px-3 py-1 rounded-full">
-          صنعاء - شعوب
+
+        <span id="gallery-counter" class="text-xs font-extrabold text-brand-greenDark bg-brand-greenLight px-3.5 py-1.5 rounded-full border border-brand-green/20 tabular-nums shrink-0" dir="ltr">
+          1 / 9
         </span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
-        
-        <!-- صورة 1: الصيدلية من الداخل  -->
-        <div class="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs">
-          <div class="w-full h-56 overflow-hidden">
-            <img src="pharmacy-inside.jpg" alt="صيدلية شعوب من الداخل" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null; this.src='https://placehold.co/600x400/005a28/ffffff?text=صورة+الصيدلية+من+الداخل+مسرجة';">
-          </div>
-          <div class="p-3 bg-white border-t border-slate-100">
-            <div class="flex items-center gap-2 text-xs font-black text-slate-800">
-              <i class="fa-solid fa-lightbulb text-amber-500"></i>
-              <span>الصيدلية من الداخل </span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">ترتيب دوائي متكامل بأحدث المعايير</p>
-          </div>
+      <!-- السلايدر التلقائي -->
+      <div class="relative group px-0 sm:px-1">
+        <div id="gallery-viewport" class="gallery-viewport rounded-2xl" dir="ltr" tabindex="0" aria-live="off">
+          <div id="gallery-track" class="gallery-track"></div>
         </div>
 
-        <!-- صورة 2: الواجهة في الصباح -->
-        <div class="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs">
-          <div class="w-full h-56 overflow-hidden">
-            <img src="pharmacy-day.jpg" alt="واجهة صيدلية شعوب صباحاً" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null; this.src='https://placehold.co/600x400/00843D/ffffff?text=صورة+الواجهة+الخارجية+في+الصباح';">
-          </div>
-          <div class="p-3 bg-white border-t border-slate-100">
-            <div class="flex items-center gap-2 text-xs font-black text-slate-800">
-              <i class="fa-solid fa-sun text-amber-500"></i>
-              <span>الواجهة الخارجية (في الصباح)</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">إطلالة الفرع على الشارع العام في الصياح</p>
-          </div>
-        </div>
+        <!-- زر السابق (يمين في RTL) -->
+        <button id="gallery-prev-btn" type="button" aria-label="الصورة السابقة" class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-[4] w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-brand-green text-slate-700 hover:text-white border border-emerald-100 shadow-md flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green">
+          <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
+        </button>
 
-        <!-- صورة 3: الواجهة في المساء -->
-        <div class="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs">
-          <div class="w-full h-56 overflow-hidden">
-            <img src="pharmacy-night.jpg" alt="واجهة صيدلية شعوب في المساء" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null; this.src='https://placehold.co/600x400/0F172A/ffffff?text=صورة+الواجهة+الخارجية+في+المساء+(العشي)';">
-          </div>
-          <div class="p-3 bg-white border-t border-slate-100">
-            <div class="flex items-center gap-2 text-xs font-black text-slate-800">
-              <i class="fa-solid fa-moon text-indigo-400"></i>
-              <span>الواجهة الخارجية (في المساء- )</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">لوحة مضيئة وخدمة مستمرة طوال الليل</p>
-          </div>
-        </div>
-
+        <!-- زر التالي (يسار في RTL) -->
+        <button id="gallery-next-btn" type="button" aria-label="الصورة التالية" class="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-[4] w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-brand-green text-slate-700 hover:text-white border border-emerald-100 shadow-md flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green">
+          <i class="fa-solid fa-chevron-left text-xs sm:text-sm"></i>
+        </button>
       </div>
-    </section>
 
-    <!-- إشعار نسخ الرقم المنبثق -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
-      <i class="fa-solid fa-circle-check text-brand-green"></i>
-      <span>تم نسخ رقم الهاتف بنجاح</span>
-    </div>
+      <!-- نقاط المؤشر -->
+      <div id="gallery-dots" class="flex items-center justify-center gap-2 pt-0.5" role="tablist" aria-label="التنقل بين صور المعرض"></div>
+    </section>
 
   </main>
 
-  <!-- الفوتر الرسمي -->
-  <footer class="w-full bg-white border-t border-slate-200 py-6 px-4 sm:px-8 text-center text-xs text-slate-500 mt-8">
+  <!-- نافذة تكبير الصور (Lightbox) -->
+  <div id="lightbox" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="عرض الصورة">
+    <button onclick="closeLightbox()" type="button" aria-label="إغلاق" class="absolute top-4 left-4 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-brand-red border border-white/20 text-white flex items-center justify-center text-lg transition">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <span id="lightbox-counter" class="absolute top-5 right-5 z-10 text-xs font-extrabold text-white bg-white/15 border border-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full tabular-nums" dir="ltr"></span>
+
+    <button onclick="changeLightbox(-1)" type="button" aria-label="الصورة السابقة" class="absolute right-3 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-brand-green border border-white/20 text-white flex items-center justify-center transition">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+    <div class="max-w-5xl w-full flex items-center justify-center pointer-events-none">
+      <img id="lightbox-img" src="" alt="" class="lightbox-img-animate max-h-[85vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/15 pointer-events-auto">
+    </div>
+
+    <button onclick="changeLightbox(1)" type="button" aria-label="الصورة التالية" class="absolute left-3 sm:left-6 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-brand-green border border-white/20 text-white flex items-center justify-center transition">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+  </div>
+
+  <!-- إشعار نسخ الرقم المنبثق -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-5 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2 border border-emerald-500/40">
+    <i class="fa-solid fa-circle-check text-brand-green"></i>
+    <span>تم نسخ رقم الهاتف بنجاح</span>
+  </div>
+
+  <!-- 5. الفوتر الرسمي -->
+  <footer class="w-full bg-white/95 backdrop-blur-sm border-t-2 border-emerald-100 py-5 px-4 sm:px-8 text-xs text-slate-500 mt-4 relative z-10">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="flex items-center gap-2 font-bold text-slate-800">
+      <div class="flex items-center gap-2.5 font-bold text-slate-800">
         <span>صيدلية شعوب (Shoob Pharmacy)</span>
         <span>•</span>
         <span class="text-brand-green">صنعاء - شعوب - الصياح</span>
       </div>
-      <div>
+      <div class="text-slate-500 font-semibold">
         جميع الحقوق محفوظة © 2026 - المنصة الرقمية المعتمدة
       </div>
     </div>
@@ -385,9 +584,9 @@
     // إنشاء باركود الاتصال المباشر
     new QRCode(document.getElementById("qrcode-tel"), {
       text: "tel:782252521",
-      width: 130,
-      height: 130,
-      colorDark: "#005a28",
+      width: 128,
+      height: 128,
+      colorDark: "#005A28",
       colorLight: "#ffffff",
       correctLevel: QRCode.CorrectLevel.M
     });
@@ -399,9 +598,313 @@
         toast.classList.remove('opacity-0');
         setTimeout(() => {
           toast.classList.add('opacity-0');
-        }, 2000);
+        }, 2200);
       });
     }
+
+    // قائمة الجوال
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // صور معرض صيدلية شعوب (المسار النسبي من داخل C:\wamp64\www\pharmacy\images)
+    const galleryImages = [
+      "images/IMG-20261119-WA0019.jpg",
+      "images/pharmacy-shelves.jpg",
+      "images/photo_1_2026-12-25_21-32-16.jpg",
+      "images/photo_4_2026-12-25_21-32-16.jpg",
+      "images/photo_6_2026-12-25_21-32-16.jpg",
+      "images/photo_5_2026-12-25_21-32-16.jpg",
+      "images/photo1.jpg",
+      "images/pharmacy-shelves.jpg",
+      "images/photo_3_2026-12-25_21-32-16.jpg"
+    ];
+
+    const totalImages = galleryImages.length;
+    const cloneCount = 3;
+    const AUTO_DELAY = 3000;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let trackIndex = 0;
+    let lightboxIndex = 0;
+    let autoTimer = null;
+    let resetTimer = null;
+    let isTransitioning = false;
+    let pointerStartX = null;
+    let swipeMoved = false;
+
+    const galleryViewport = document.getElementById('gallery-viewport');
+    const galleryTrack = document.getElementById('gallery-track');
+    const galleryDotsEl = document.getElementById('gallery-dots');
+    const galleryCounter = document.getElementById('gallery-counter');
+    const galleryPrevBtn = document.getElementById('gallery-prev-btn');
+    const galleryNextBtn = document.getElementById('gallery-next-btn');
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+
+    function getPerView() {
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 640) return 2;
+      return 1;
+    }
+
+    function getRealIndex(idx) {
+      return ((idx % totalImages) + totalImages) % totalImages;
+    }
+
+    function createSlideElement(src, realIndex, isClone) {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      if (isClone) item.setAttribute('aria-hidden', 'true');
+
+      const card = document.createElement('div');
+      card.className = 'gallery-card';
+      card.dataset.index = String(realIndex);
+
+      const backdrop = document.createElement('img');
+      backdrop.src = src;
+      backdrop.alt = '';
+      backdrop.setAttribute('aria-hidden', 'true');
+      backdrop.className = 'gallery-card-backdrop';
+      backdrop.decoding = 'async';
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = isClone ? '' : 'صيدلية شعوب - صورة ' + (realIndex + 1);
+      img.className = 'gallery-card-img';
+      img.decoding = 'async';
+
+      card.appendChild(backdrop);
+      card.appendChild(img);
+      item.appendChild(card);
+      return item;
+    }
+
+    galleryImages.forEach((src, i) => {
+      galleryTrack.appendChild(createSlideElement(src, i, false));
+    });
+    for (let i = 0; i < cloneCount; i++) {
+      galleryTrack.appendChild(createSlideElement(galleryImages[i], i, true));
+    }
+
+    const dotElements = [];
+    galleryImages.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'gallery-dot' + (i === 0 ? ' is-active' : '');
+      dot.setAttribute('role', 'tab');
+      dot.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      dot.setAttribute('aria-label', 'الانتقال إلى الصورة ' + (i + 1));
+      dot.addEventListener('click', () => moveTo(i, true));
+      galleryDotsEl.appendChild(dot);
+      dotElements.push(dot);
+    });
+
+    function updateIndicators(realIdx) {
+      galleryCounter.textContent = (realIdx + 1) + ' / ' + totalImages;
+      dotElements.forEach((dot, i) => {
+        const active = i === realIdx;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+
+    function applyTransform(idx, instant) {
+      const perView = getPerView();
+      if (instant || prefersReducedMotion) {
+        galleryTrack.classList.add('is-resetting');
+      } else {
+        galleryTrack.classList.remove('is-resetting');
+      }
+      galleryTrack.style.transform = `translate3d(-${(idx * 100) / perView}%, 0, 0)`;
+      if (instant || prefersReducedMotion) {
+        void galleryTrack.offsetWidth;
+        galleryTrack.classList.remove('is-resetting');
+      }
+    }
+
+    function finishLoopIfNeeded() {
+      clearTimeout(resetTimer);
+      if (trackIndex >= totalImages) {
+        trackIndex = trackIndex - totalImages;
+        applyTransform(trackIndex, true);
+      }
+      isTransitioning = false;
+    }
+
+    galleryTrack.addEventListener('transitionend', (e) => {
+      if (e.target !== galleryTrack) return;
+      finishLoopIfNeeded();
+    });
+
+    function scheduleAuto() {
+      clearTimeout(autoTimer);
+      if (!lightbox.classList.contains('hidden') || document.hidden) return;
+      autoTimer = setTimeout(() => stepSlider(1), AUTO_DELAY);
+    }
+
+    function moveTo(targetIndex, restartTimer) {
+      clearTimeout(resetTimer);
+      isTransitioning = true;
+      trackIndex = targetIndex;
+      applyTransform(trackIndex, false);
+      updateIndicators(getRealIndex(trackIndex));
+
+      resetTimer = setTimeout(finishLoopIfNeeded, prefersReducedMotion ? 20 : 820);
+
+      if (restartTimer !== false) {
+        scheduleAuto();
+      }
+    }
+
+    function stepSlider(delta) {
+      if (isTransitioning) return;
+      if (delta > 0) {
+        moveTo(trackIndex + 1, true);
+      } else {
+        if (trackIndex <= 0) {
+          trackIndex = totalImages;
+          applyTransform(trackIndex, true);
+        }
+        moveTo(trackIndex - 1, true);
+      }
+    }
+
+    galleryPrevBtn.addEventListener('click', () => stepSlider(-1));
+    galleryNextBtn.addEventListener('click', () => stepSlider(1));
+
+    galleryViewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepSlider(1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepSlider(-1);
+      }
+    });
+
+    galleryViewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pointerStartX = e.clientX;
+      swipeMoved = false;
+    });
+
+    galleryViewport.addEventListener('pointermove', (e) => {
+      if (pointerStartX === null) return;
+      if (Math.abs(e.clientX - pointerStartX) > 10) swipeMoved = true;
+    });
+
+    galleryViewport.addEventListener('pointerup', (e) => {
+      if (pointerStartX === null) return;
+      const diffX = e.clientX - pointerStartX;
+      const wasSwipe = swipeMoved;
+      pointerStartX = null;
+      swipeMoved = false;
+
+      if (wasSwipe && Math.abs(diffX) > 40) {
+        stepSlider(diffX < 0 ? 1 : -1);
+        return;
+      }
+
+      if (!wasSwipe) {
+        const card = e.target.closest('.gallery-card');
+        if (card) openLightbox(Number(card.dataset.index));
+      }
+    });
+
+    galleryViewport.addEventListener('pointercancel', () => {
+      pointerStartX = null;
+      swipeMoved = false;
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        trackIndex = getRealIndex(trackIndex);
+        applyTransform(trackIndex, true);
+      }, 100);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearTimeout(autoTimer);
+      } else {
+        scheduleAuto();
+      }
+    });
+
+    updateIndicators(0);
+    applyTransform(0, true);
+    scheduleAuto();
+
+    function renderLightbox() {
+      const src = galleryImages[lightboxIndex];
+      const updateImg = () => {
+        lightboxImg.src = src;
+        lightboxImg.alt = 'صيدلية شعوب - صورة ' + (lightboxIndex + 1);
+        lightboxCounter.textContent = (lightboxIndex + 1) + ' / ' + totalImages;
+        requestAnimationFrame(() => {
+          lightboxImg.style.opacity = '1';
+          lightboxImg.style.transform = 'scale(1)';
+        });
+      };
+
+      if (prefersReducedMotion) {
+        lightboxImg.src = src;
+        lightboxImg.alt = 'صيدلية شعوب - صورة ' + (lightboxIndex + 1);
+        lightboxCounter.textContent = (lightboxIndex + 1) + ' / ' + totalImages;
+        lightboxImg.style.opacity = '1';
+        lightboxImg.style.transform = 'scale(1)';
+      } else {
+        lightboxImg.style.opacity = '0';
+        lightboxImg.style.transform = 'scale(0.97)';
+        setTimeout(updateImg, 110);
+      }
+    }
+
+    function openLightbox(index) {
+      lightboxIndex = getRealIndex(index);
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      clearTimeout(autoTimer);
+      lightboxImg.src = galleryImages[lightboxIndex];
+      lightboxImg.alt = 'صيدلية شعوب - صورة ' + (lightboxIndex + 1);
+      lightboxCounter.textContent = (lightboxIndex + 1) + ' / ' + totalImages;
+      lightboxImg.style.opacity = '1';
+      lightboxImg.style.transform = 'scale(1)';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+      moveTo(lightboxIndex, true);
+    }
+
+    function changeLightbox(step) {
+      lightboxIndex = getRealIndex(lightboxIndex + step);
+      renderLightbox();
+    }
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') changeLightbox(1);
+      if (e.key === 'ArrowRight') changeLightbox(-1);
+    });
   </script>
 
 </body>
